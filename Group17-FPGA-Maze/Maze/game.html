@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>守门小怪</title><style>
+*{box-sizing:border-box}body{margin:0;background:#090710;color:#f7f6ee;font:16px "Courier New",monospace;min-height:100vh;display:grid;place-items:center;text-align:center}
+main{padding:12px;width:min(96vw,740px)}h1{font-size:clamp(30px,6vw,58px);letter-spacing:.1em;margin:.25em}p{color:#6ae4e2;margin:.6em}button{font:inherit;background:#171521;color:#70edeb;border:1px solid #555361;padding:8px 15px;cursor:pointer}
+#board{width:min(100%,80vh);height:auto;margin:12px auto;image-rendering:pixelated}
+</style><main><h1 id="title">守门小怪</h1><p id="note"></p><canvas id="board" width="600" height="456" aria-label="迷宫地图"></canvas><button id="go" onclick="send(16)">开始游戏 ↵</button><div id="pad"><button onclick="send(2)">←</button> <button onclick="send(8)">↑</button> <button onclick="send(4)">↓</button> <button onclick="send(1)">→</button></div></main><script>
+const el=id=>document.getElementById(id);
+function paint(frame){
+ const [state,lv,px,py,map]=frame.trim().split(' '), stage=Number(lv), play=state==='1';
+ el('title').textContent=play?'LEVEL '+(stage+1)+' / 3':state==='0'?'MAZE':'YOU WIN';
+ el('title').style.color=state==='2'?'#64ef47':'#f7f6ee';
+ el('note').textContent=play?'方向键移动 · 碰怪返回第一关，绿色方块是出口':state==='0'?'用方向键带领黄色小人走出三座迷宫。':'三关全部通过';
+ el('board').style.display=play?'block':'none';el('go').hidden=play;el('pad').hidden=!play;
+ el('go').textContent=state==='2'?'PLAY AGAIN · 回车重玩':'PRESS ENTER · 开始';
+ if(!play)return;
+ const n=[5,7,10][stage]*2+1, board=el('board'), g=board.getContext('2d');
+ const w=24,h=18;board.width=n*w;board.height=n*h;
+ g.fillStyle='#100f13';g.fillRect(0,0,board.width,board.height);
+ const person=['0011100','0010100','0011100','0001000','0111110','1001001','0001000','0010100','0100010'];
+ const beast=['1000001','1100011','1111111','1011101','1111111','0111110','1100011'];
+ function sprite(rows,x,y,color){
+   const top=y+Math.floor((h-rows.length*2)/2);
+   g.fillStyle=color;
+   rows.forEach((row,j)=>[...row].forEach((bit,i)=>{if(bit==='1')g.fillRect(x+5+2*i,top+2*j,2,2)}));
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const ch=map[y*21+x], left=x*w, top=y*h;
+   if(ch==='#'||y===0||y===n-1){
+     g.fillStyle='#77757a';g.fillRect(left,top,w,h);
+     for(let j=0;j<3;j++)for(let i=0;i<w;i++){
+       if((i+6*(j%2+y%2))%12===0)continue;
+       g.fillStyle='#c2bfc1';g.fillRect(left+i,top+j*6+1,1,5);
+     }
+   }else if(ch==='E'){g.fillStyle='#23ce35';g.fillRect(left+2,top+1,w-4,h-2)}
+   else if(ch==='M')sprite(beast,left,top,'#f56862');
+   if(x==px&&y==py)sprite(person,left,top,'#ffec35');
+ }
+}
+let queue=fetch('/state').then(r=>r.text()).then(paint);
+function send(k){queue=queue.then(()=>fetch('/key/'+k,{method:'POST'})).then(r=>r.text()).then(paint).catch(()=>el('note').textContent='连接已中断，请重新启动游戏。')}
+onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:2,ArrowDown:4,ArrowUp:8,Enter:16}[e.key];if(k){e.preventDefault();if(!e.repeat)send(k)}};
+</script></html>

@@ -1,0 +1,30 @@
+[size] 1120 452
+[pos] 10 10
+[timestart] 2815
+*-6.000000 2970 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 160
+[sst_expanded] 0
+@28
+timing.dut.clk
+@22
+timing.dut.buttons[4:0]
+@22
+timing.dut.press[4:0]
+@22
+timing.dut.mx[4:0]
+@22
+timing.dut.my[4:0]
+@22
+timing.dut.nx[4:0]
+@22
+timing.dut.ny[4:0]
+@22
+timing.dut.next_tile[7:0]
+@22
+timing.dut.state[1:0]
+@22
+timing.dut.level[1:0]
+@22
+timing.dut.x[4:0]
+@22
+timing.dut.y[4:0]

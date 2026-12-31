@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAZE</title><style>
+*{box-sizing:border-box}body{margin:0;background:#090710;color:#f7f6ee;font:16px "Courier New",monospace;min-height:100vh;display:grid;place-items:center;text-align:center}
+main{padding:12px;width:min(96vw,740px)}h1{font-size:clamp(30px,6vw,58px);letter-spacing:.1em;margin:.25em}p{color:#6ae4e2;margin:.6em}button{font:inherit;background:#171521;color:#70edeb;border:1px solid #555361;padding:8px 15px;cursor:pointer}
+#board{width:min(100%,75vh);height:auto;margin:12px auto;image-rendering:pixelated}
+</style><style>button{min-height:44px;border-radius:5px}button:hover,button:focus-visible{background:#234245;color:white}small{display:block;color:#bbb8c7;font:13px system-ui;letter-spacing:2px}#note{line-height:1.4}#go{margin:24px auto;background:#74ede0;color:#142637;font-weight:bold}#board{margin:10px auto}#status{font:15px system-ui;color:#fdd273;min-height:24px}</style><main><small>EIE330  /  GROUP 17</small><h1 id="title">MAZE</h1><p id="note"></p><canvas id="board" width="600" height="456" aria-label="Maze game"></canvas><button id="go" onclick="send(16)">Start</button><div id="pad"><button onclick="send(2)">←</button> <button onclick="send(8)">↑</button> <button onclick="send(4)">↓</button> <button onclick="send(1)">→</button></div><p id="status" role="status"></p><button onclick="resetGame()">Reset</button></main><script>
+const el=id=>document.getElementById(id);
+function paint(frame){
+ const [state,lv,px,py,map]=frame.trim().split(' '), stage=Number(lv), play=state==='1';
+ el('title').textContent=play?'LEVEL '+(stage+1)+' / 3':state==='0'?'MAZE':'YOU WIN';
+ el('title').style.color=state==='2'?'#64ef47':'#f7f6ee';
+ el('note').textContent=play?'Reach green. Avoid red.':state==='0'?'Three levels · Arrow keys or on-screen controls':'All three mazes cleared.';
+ el('board').style.display=play?'block':'none';el('go').hidden=play;el('pad').hidden=!play;
+ el('go').textContent=state==='2'?'PLAY AGAIN  ↵':'START  ↵';
+ if(!play)return;
+ const n=[5,7,10][stage]*2+1, board=el('board'), g=board.getContext('2d');
+ const w=24,h=18;board.width=n*w;board.height=n*h;
+ g.fillStyle='#100f13';g.fillRect(0,0,board.width,board.height);
+ const person=['0011100','0010100','0011100','0001000','0111110','1001001','0001000','0010100','0100010'];
+ const beast=['1000001','1100011','1111111','1011101','1111111','0111110','1100011'];
+ function sprite(rows,x,y,color){
+   const top=y+Math.floor((h-rows.length*2)/2);
+   g.fillStyle=color;
+   rows.forEach((row,j)=>[...row].forEach((bit,i)=>{if(bit==='1')g.fillRect(x+5+2*i,top+2*j,2,2)}));
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const ch=map[y*21+x], left=x*w, top=y*h;
+   if(ch==='#'||y===0||y===n-1){
+     g.fillStyle='#77757a';g.fillRect(left,top,w,h);
+     for(let j=0;j<3;j++)for(let i=0;i<w;i++){
+       if((i+6*(j%2+y%2))%12===0)continue;
+       g.fillStyle='#c2bfc1';g.fillRect(left+i,top+j*6+1,1,5);
+     }
+   }else if(ch==='E'){g.fillStyle='#23ce35';g.fillRect(left+2,top+1,w-4,h-2)}
+   else if(ch==='M')sprite(beast,left,top,'#f56862');
+   if(x==px&&y==py)sprite(person,left,top,'#ffec35');
+ }
+}
+const rows={"0": "#####.###############", "1": "#....E....###########", "2": "#######.#.###########", "3": "#.......#.###########", "4": "#.#######.###########", "5": "#...#...#.###########", "6": "#.#.#.#.#.###########", "7": "#M#.#.#.#.###########", "8": "#.#.###.#.###########", "9": "#.#...#...###########", "10": "#####.###############", "32": "#####################", "33": "#.....#E....#.#######", "34": "###.#.#.###.#.#######", "35": "#...#.#...#...#######", "36": "#.###.###.###########", "37": "#.#.#...#.....#######", "38": "#.#.###.#.###.#######", "39": "#.#...#.#.#...#######", "40": "#.#.###.#.#.#.#######", "41": "#.#...#.#.#.#M#######", "42": "#.###.#.###.#########", "43": "#...#.....#...#######", "44": "#.#.#####.###.#######", "45": "#M#.....#.....#######", "46": "#####################", "64": "#####################", "65": "#...#..M.E..........#", "66": "#.#.###############.#", "67": "#.#.......#.......#.#", "68": "#.#######.#.#####.#.#", "69": "#.#.....#...#M#...#.#", "70": "#.###.#######.#.###.#", "71": "#...#...........#...#", "72": "###.#########.#####.#", "73": "#...#...#...#.......#", "74": "#.###.#.#.#.#######.#", "75": "#.#...#.#.#...#.#...#", "76": "#.#.###.#.###.#.#.###", "77": "#.#...#...#...#.#...#", "78": "#.###.#####.###.###.#", "79": "#...#.#...#.#...#...#", "80": "#.#.#.#.#.#.###.#.###", "81": "#.#.#.#.#.#...#.#...#", "82": "#.#.#.#.#.###.#.###.#", "83": "#.#....M#.#...#.....#", "84": "#####################"};
+let st,lv,x,y;
+const spawns=[[5,9],[7,13],[11,19]];
+function load(l){lv=l;[x,y]=spawns[l]}
+function draw(note=''){
+ paint([st,lv,x,y,Array.from({length:21},(_,j)=>rows[lv*32+j]||'#'.repeat(21)).join('')].join(' '));
+ el('status').textContent=note;
+}
+function resetGame(){load(0);st=0;draw('Yellow player · Green exit · Red monster')}
+function send(k){
+ if(st!==1){if(k===16||st===0){load(0);st=1;draw('Move left to begin.')}return}
+ if(k===16)return;
+ const [a,b]=({1:[1,0],2:[-1,0],4:[0,1],8:[0,-1]})[k];
+ const tile=(i,j)=>rows[32*lv+j]?.[i]||'#';
+ const X=x+2*a,Y=y+2*b,c=tile(X,Y);
+ if(tile(x+a,y+b)!=='.'||c==='#')return draw('Wall ahead. Try another direction.');
+ if(c==='M'){load(0);return draw('Monster! Back to Level 1.')}
+ if(c==='E'){if(lv===2){st=2;return draw('Press Enter to play again.')}load(lv+1);return draw('Level cleared. Find the next exit.')}
+ x=X;y=Y;draw();
+}
+onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:2,ArrowDown:4,ArrowUp:8,Enter:16}[e.key];if(k){e.preventDefault();if(!e.repeat)send(k)}};
+resetGame();
+</script></html>

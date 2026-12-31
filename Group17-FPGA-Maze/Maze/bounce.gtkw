@@ -1,0 +1,24 @@
+[size] 1120 380
+[pos] 10 10
+[timestart] 415
+*-6.000000 570 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 160
+[sst_expanded] 0
+@28
+timing.dut.clk
+@22
+timing.dut.buttons[4:0]
+@22
+timing.dut.sync1[4:0]
+@22
+timing.dut.sync2[4:0]
+@22
+timing.dut.stable[4:0]
+@22
+timing.dut.press[4:0]
+@22
+timing.dut.state[1:0]
+@22
+timing.dut.x[4:0]
+@22
+timing.dut.y[4:0]
